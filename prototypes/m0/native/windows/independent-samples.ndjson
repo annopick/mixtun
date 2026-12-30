@@ -1,0 +1,14 @@
+{"event":"environment","data":{"existingProxyProcesses":0,"qemuGuest":true}}
+{"utc":"2026-12-30T15:50:38.7606260Z","event":"host","data":{"os":"Microsoft Windows 11 Enterprise Evaluation","build":"26300","architecture":[9],"administrator":true,"ssh":false,"session":1,"refreshHint":[{"CurrentRefreshRate":1}]}}
+{"utc":"2026-12-30T15:52:39.6983710Z","event":"preflight","data":"ok"}
+{"utc":"2026-12-30T15:52:42.2547690Z","event":"core","data":{"hash":"db18316e14a40d74fc7c9bade31342639064d87668a21188345c55e924b82ddc","version":["sing-box version 1.12.14","","Environment: go1.25.5 windows/amd64","Tags: with_gvisor,with_quic,with_dhcp,with_wireguard,with_utls,with_acme,with_clash_api,with_tailscale","Revision: f56d9ab94569d46a48bfc2bcd97eea566ad365c8","CGO: disabled"]}}
+{"utc":"2026-12-30T15:52:50.4609220Z","event":"started","data":{"pid":420,"token":"c16582f32c2a447597a73c4e31b7a04c","adapter":"mxM0-c16582f3"}}
+{"utc":"2026-12-30T15:53:22.7421800Z","event":"dnsOnTun","data":[{"InterfaceIndex":10,"AddressFamily":2,"ServerAddresses":[]},{"InterfaceIndex":10,"AddressFamily":23,"ServerAddresses":["fec0:0:0:ffff::1","fec0:0:0:ffff::2","fec0:0:0:ffff::3"]}]}
+{"utc":"2026-12-30T15:53:23.9320960Z","event":"udp53","data":"udp/58192 127.0.0.1:60452 udp-c16582f32c2a447597a73c4e31b7a04c.m0.test A 192.0.2.250"}
+{"utc":"2026-12-30T15:53:24.9550310Z","event":"tcp53","data":"udp/58192 127.0.0.1:60452 tcp-c16582f32c2a447597a73c4e31b7a04c.m0.test A 192.0.2.250"}
+{"utc":"2026-12-30T15:53:25.1475260Z","event":"udp53535","data":"udp/58192 127.0.0.1:60452 udp-c16582f32c2a447597a73c4e31b7a04c.m0.test A 192.0.2.250"}
+{"utc":"2026-12-30T15:53:25.3483440Z","event":"tcp53535","data":"udp/58192 127.0.0.1:60452 tcp-c16582f32c2a447597a73c4e31b7a04c.m0.test A 192.0.2.250"}
+{"utc":"2026-12-30T15:53:25.7926500Z","event":"tcp8080","data":"tcp/58230 127.0.0.1:58234 c16582f32c2a447597a73c4e31b7a04c"}
+{"utc":"2026-12-30T15:53:27.7550140Z","event":"stopped","data":{"forced":false,"exitCode":0,"pid":420,"ctrlBreak":true,"runningAtStop":true}}
+{"utc":"2026-12-30T15:53:33.1335670Z","event":"recovery","data":{"equal":true}}
+{"utc":"2026-12-30T15:53:33.2786260Z","event":"complete","data":"c16582f32c2a447597a73c4e31b7a04c"}

@@ -12,6 +12,22 @@
 
 对 `192.0.2.250:53` 查询 WFP 网络事件，两次复现均观测到 UDP、TCP 出站被运行时过滤器 `96307` 丢弃。WFP 状态将其映射到 IPv4 应用层连接授权层 `FWPM_LAYER_ALE_AUTH_CONNECT_V4`，过滤器名称为 `sing-tun`，描述为 `block ipv4 dns`，动作是 `FWP_ACTION_BLOCK`，条件是远端端口 53。此规则在实验核心退出、网络快照恢复之后仍在。现场运行的 sing-box 是 v2rayN 的子进程，规则与 sing-tun 严格路由的 DNS 防泄漏规则一致。Windows 系统解析器的全局行为仍需单独验证，标准 DNS 路径验收未通过。[脱敏 WFP 事件与过滤器快照](wfp-samples.ndjson) [Microsoft netsh WFP 文档](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-wfp) [sing-tun 对应实现](https://github.com/SagerNet/sing-tun/blob/v0.7.3/tun_windows.go#L319-L339)
 
+## 独立客体对照
+
+2026-12-30 在 Apple Silicon 上使用 QEMU 11.1.3 TCG 安装 Windows 11 Enterprise Eval x86_64（26300.9457），客体使用限制外联的独立虚拟网卡。系统从目标磁盘启动，在首次设置和部署控制台期间发生 `SYSTEM_SERVICE_EXCEPTION (0x3B)`。三个小型转储的异常均为 `0xC0000096`。内核转储及对应 Microsoft 符号将故障指令定位到 `ntoskrnl.exe!HalpAllocatePmcCounterSetEx+0x1c1` 的 `RDPMC`。该版本的 x86 TCG 源码标记该指令未实现。[Microsoft 异常代码](https://learn.microsoft.com/openspecs/windows_protocols/ms-erref/596a1078-e883-4972-9bbc-49e60bebca55) [QEMU 11.1.3 指令实现](https://github.com/qemu/qemu/blob/v11.1.3/target/i386/tcg/misc_helper.c#L73-L84)
+
+保留安装盘，使用 `Nehalem-v1`、双 vCPU 和单线程 TCG 从差分磁盘复跑。在已安装 Windows 的首次设置控制台，从只读盘启动带诊断端口的同一套探针。确认客体没有 v2rayN 或现存 sing-box 进程，探针使用同一份 sing-box 1.12.14 Windows amd64 发行文件。客体 PowerShell 的五个执行策略范围均未设置，本次进程使用 `RemoteSigned`。[PowerShell 执行策略](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies?view=powershell-5.1)
+
+| 探针 | 独立 Windows 11 客体 | v2rayN 共存物理机 |
+| --- | --- | --- |
+| UDP 53 | 通过，核对 A 记录 | WFP 丢弃，目标等待超时 |
+| TCP 53 | 通过，核对 A 记录 | WFP 丢弃，连接报套接字访问权限错误 |
+| UDP/TCP 53535 | 两条均通过 | 两条均通过 |
+| TCP 8080 | 双向回显通过 | 双向回显通过 |
+| 停用恢复 | CTRL_BREAK 正常退出，网络基线一致 | CTRL_BREAK 正常退出，网络基线一致 |
+
+独立组完成一轮，串口记录包含各协议的目标侧回执和恢复结果。该组在隔离虚拟网卡上使用显式套接字查询。Windows 系统解析器的全局 DNS 行为和物理机标准端口的共存路径仍待验收。[独立客体串口记录](independent-samples.ndjson)
+
 ## 先预检
 
 在已验证的管理员终端中，进入本机仅可信管理员可写的专用目录。先只放 physical.ps1。以下命令均启动独立的 64 位 Windows PowerShell 5.1 进程。遵循本机执行策略。若管理员令牌、脚本签名、Add-Type 或驱动策略不允许执行，停止并保留错误，不调整策略或提权。
