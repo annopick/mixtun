@@ -1,0 +1,34 @@
+stack=system workload=control ports=auto
+172.30.77.97 direct 172.30.77.2 24001 1048576 3.55 ms
+172.30.77.81 vpn 172.30.77.130 24002 1048576 9.65 ms
+exit=0
+stack=system workload=reuse ports=auto
+172.30.77.97 direct 172.30.77.2 24001 1048576 3.29 ms
+timeout reuse vpn sample=2 stage=connect 10.78.0.1:24001->172.30.77.81:8080 state=2 ms=4006.47
+TimeoutError: timed out
+exit=1
+stack=system workload=same-control ports=auto
+172.30.77.81 vpn 172.30.77.130 24001 1048576 10.13 ms
+172.30.77.81 vpn 172.30.77.130 24002 1048576 7.14 ms
+exit=0
+stack=system workload=same ports=auto
+172.30.77.81 vpn 172.30.77.130 24001 1048576 9.83 ms
+172.30.77.81 vpn 172.30.77.130 24001 1048576 12.78 ms
+exit=0
+stack=gvisor workload=control ports=auto
+172.30.77.97 direct 172.30.77.2 24001 1048576 10.81 ms
+172.30.77.81 vpn 172.30.77.130 24002 1048576 9.84 ms
+exit=0
+stack=gvisor workload=reuse ports=auto
+172.30.77.97 direct 172.30.77.2 24001 1048576 10.94 ms
+172.30.77.81 vpn 172.30.77.130 24001 1048576 8.77 ms
+exit=0
+stack=gvisor workload=same-control ports=auto
+172.30.77.81 vpn 172.30.77.130 24001 1048576 12.08 ms
+172.30.77.81 vpn 172.30.77.130 24002 1048576 9.01 ms
+exit=0
+stack=gvisor workload=same ports=auto
+172.30.77.81 vpn 172.30.77.130 24001 1048576 11.86 ms
+timeout same vpn sample=2 stage=connect 10.78.0.1:24001->172.30.77.81:8080 state=2 ms=4005.35
+TimeoutError: timed out
+exit=1

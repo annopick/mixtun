@@ -1,0 +1,11 @@
+{
+  "kind": "raf",
+  "source": "webview",
+  "device": "Mac16,9，Apple M4 Max，macOS 26.6.2 (25G83) arm64，UA AppleWebKit/605.1.15",
+  "display": "单外屏 3840×2160，逻辑 1920×1080，运行前后均报告 165.00 Hz，未记录面板型号",
+  "conditions": "交流供电，未调亮度，后台并行任务未隔离。WebView 报告可见，未核实物理遮挡",
+  "sync": "本机 UTC 事件时间，回调间隔来自 rAF 时间戳，观测粒度 1 ms，无外部仪器",
+  "hz": 165,
+  "state": "scroll",
+  "log": "1.ndjson"
+}

@@ -1,0 +1,37 @@
+# Windows 11 AMD64 物理机受限冒烟
+
+本路径只验证一个 sing-box 的 IPv4 TUN、显式 DNS 查询和一条样本 TCP 流。无需 Python、Go、外部目标、服务安装或联网下载。物理机上不要使用隔离 VM 的 tun.json、lab.py guest 或更改任何已有网卡。尚未在 Windows 实机运行，不能保证驱动加载期间远程连接绝无波动。
+
+## 先预检
+
+在已验证的 SSH 会话中，进入本机仅可信管理员可写的专用目录。先只放 physical.ps1。以下命令均启动独立的 64 位 Windows PowerShell 5.1 进程。遵循本机执行策略。若管理员令牌、脚本签名、Add-Type 或驱动策略不允许执行，停止并保留错误，不调整策略或提权。
+
+```powershell
+powershell.exe -NoProfile -NonInteractive -File .\physical.ps1
+```
+
+默认只读取系统、会话编号、显示驱动报告的刷新率、管理员令牌、网卡、地址、接口、活动路由、DNS 和 TCP 对端。标准输出含网络配置基线，只在受控位置留存。退出码 0 且出现 preflight ok 后再考虑下一步。若保留网段已有非默认路由覆盖、网关、地址、DNS、TCP 对端或已有 mxM0- 网卡，脚本拒绝继续。还需确认 192.0.2.248/30 未被现场网络、VPN、UDP 或远程管理使用。若无法确认、网络正在切换或不能承受远程会话中断，止于预检。
+
+SSH 下的 refreshHint 只用于记录环境。Wails 高刷与功耗采样需要另在已登录、解锁、前台可见的物理桌面确认实际显示模式和刷新率。SSH 和 RDP 中的读数不能证明屏幕以目标频率呈现。本脚本不切换会话、唤醒主机或更改电源策略。
+
+## 显式启动一次
+
+同目录放置配套 Physical.cs 和核验过来源的 [sing-box 1.12.14 Windows amd64](https://github.com/SagerNet/sing-box/releases/tag/v1.12.14) 发行文件。将下方占位串换成从可信发行包解出、独立核对的 **sing-box.exe** SHA256，非压缩包摘要。保持会话到返回，优先使用带终端的 SSH。若系统提示防火墙放行，不添加例外。
+
+```powershell
+powershell.exe -NoProfile -NonInteractive -File .\physical.ps1 -Smoke -Sha256 EXE_SHA256
+```
+
+脚本复查基线、摘要、架构、版本、with_gvisor 和动态配置检查。只在本机生成一次性 JSON。使用随机命名的 Wintun 地址 192.0.2.249/30，依靠 Windows 生成的直连路由。禁用 auto_route 和 strict_route，避免自动路由、解析缓存刷新和严格路由过滤。该版本[隧道实现](https://github.com/SagerNet/sing-tun/blob/v0.7.3/tun_windows.go)会初始化新虚拟接口自身的 DNS 为空并关闭其 DNS 注册。不会配置系统解析器或既有网卡。首次创建可能加载或安装 Wintun 驱动，清理范围不含卸载驱动。
+
+活动快照检查原有网络配置及隧道直连路由。探针同时绑定源 IP 和接口索引，只向 192.0.2.250 发包。两次不同名称的 A 查询分别通过 UDP 和 TCP 53 进入 hijack-dns，均转到 127.0.0.1 动态 UDP 端口。另将 TCP 8080 改写到回环动态 TCP 端口，其余流量拒绝。目标与探针在同一个 PowerShell 进程中，用独立套接字验证回环来源、查询名称、返回 A 和回显内容。目标记录包含端口、来源和同一运行标识。未使用系统解析 API，不能推断系统 DNS 接管、无旁路、真实 IP 分流或独立远端出口。
+
+## 判断结果和恢复
+
+- 成功要求退出码 0、udp53、tcp53、tcp8080、stopped、recovery.equal 为真以及 complete。检查每条事件的 data。若采集输出，分开保存标准错误，保留核心诊断。
+- 仅本次子进程在挂起状态加入独立 Windows Job 后才运行。finally 向该进程组发 CTRL_BREAK。若 SSH 无共享控制台或 5 秒未退出，关闭 Job 终止所拥有的进程，stopped.data.forced 为真时只算强制退出恢复。PowerShell 进程死亡也会关闭 Job。网络断开不一定立即结束 SSH 进程，异常退出可能没有 after 记录或遗留临时 JSON。
+- 最多复查十次网络配置基线。差异、超时或缺少完成记录均视为未通过。先重新只读预检，对照 before、started 的 PID 和网卡名及 after，确认本次进程和虚拟接口已消失。残留或身份不明时停止复跑，交现场管理员核对。不要按进程名批量结束、删除路由、重置 DNS、禁用网卡或改防火墙。快照未覆盖驱动存储、WFP、NRPT 或持久策略。
+
+## 开发侧复核
+
+`powershell.exe -NoProfile -File .\test-physical.ps1` 可单独测网段冲突、活动快照保护和回环夹具。开发时另在禁用外网的 Linux 容器中用 PowerShell 7.4.6 执行 `pwsh -NoProfile -File ./test-physical.ps1 /tmp/core`，其中 core 为 Linux sing-box 1.12.14。原始 TUN 配置通过 check，替换为回环 direct 入站后 UDP、TCP DNS 和 TCP 回显均通过。容器无默认接口，核心报告 missing default interface。该测试未启动 TUN、调用 Windows Job 或验证 SSH 恢复。

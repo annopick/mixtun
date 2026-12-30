@@ -1,0 +1,9 @@
+stack=system workload=reuse ports=auto
+172.30.77.80/28 dev vpn0 scope link
+172.30.77.80/28 vpn
+172.30.77.64/27 direct
+172.30.77.96/29 direct
+172.30.77.104/29 proxy
+=== reuse ===
+172.30.77.97 direct 172.30.77.2 24001 1048576 3.08 ms
+172.30.77.81 vpn 172.30.77.130 24001 1048576 8.43 ms

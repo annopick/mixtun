@@ -1,21 +1,26 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")"
+stack=${STACK:-system}
+ports=${PORTS:-auto}
+case "$ports" in auto|fixed) ;; *) exit 2 ;; esac
+case "$stack" in system|gvisor) ;; *) exit 2 ;; esac
+workload=${1:-1}
+echo "stack=$stack workload=$workload ports=$ports"
+case "$workload" in
+    control|reuse|same|same-control) ;;
+    *[!0-9]*|0*|???*) exit 2 ;;
+esac
 prefix=mixtun-m0-net
-docker build -q -t "$prefix:lab" .
+docker build -q --build-arg SING_BOX_IMAGE -t "$prefix:lab" .
 net=$(docker network create --internal --subnet 172.30.77.0/24 "$prefix-$$")
 cleanup() {
     for id in ${client:-} ${edge:-} ${target:-}; do
-        if [ "$1" != 0 ]; then
-            set +e
-            docker exec "$id" sh -c 'tail -n 12 /run/*.log' || :
-            docker logs "$id" 2>&1 | tail -12
-        fi
         docker rm -f "$id" >/dev/null
     done
     docker network rm "$net" >/dev/null
 }
-trap 'cleanup $?' EXIT
+trap cleanup EXIT
 trap 'exit 1' INT TERM
 start() {
     last=$1
@@ -47,7 +52,7 @@ server tar -C /run -cf - ca.crt client.crt client.key id | docker exec -i "$clie
 localexec python3 core.py xray client
 localexec sh -c 'ip rule add priority 100 uidrange 1001-1001 table 100'
 activate() {
-    localexec python3 core.py sing-box
+    localexec python3 core.py sing-box "$stack"
     localexec sh -ec '
         for i in $(seq 1 50); do
             if ip route add 172.30.77.64/26 dev mix0 table 100 2>/dev/null; then exit 0; fi
@@ -112,6 +117,12 @@ main_routes() {
 }
 baseline=$(main_routes)
 localexec ip route add unreachable default table 100
+case "$workload" in
+    control|reuse|same|same-control)
+        vpn 80
+        verify "$workload"
+        exit 0 ;;
+esac
 vpn 64
 docker exec -u 1001 "$client" ip route get 172.30.77.97 | grep 'dev mix0'
 docker exec -u 1002 "$client" ip route get 172.30.77.97 | grep 'dev eth0'
@@ -137,4 +148,13 @@ server grep -m1 'proxy/vless/inbound: received request for tcp:172.30.77.105:808
 if server grep -q 'accepted tcp:172.30.77.97:8080' /run/xray.log; then exit 1; fi
 docker exec -u 1002 "$client" python3 verify.py native
 verify single
-verify parallel
+failed=0
+for i in $(seq 1 "$workload"); do
+    echo "batch=$i"
+    if [ "$ports" = fixed ]; then
+        verify parallel "$i" || failed=1
+    else
+        verify parallel || failed=1
+    fi
+done
+exit "$failed"

@@ -53,12 +53,12 @@ def sing():
         else:
             rules.append(dict(ip_cidr=[cidr], outbound=action, action='route'))
     rules.append(dict(action='reject'))
-    return dict(dns=dns, inbounds=[dict(type='tun', interface_name='mix0', stack='system',
+    return dict(dns=dns, inbounds=[dict(type='tun', interface_name='mix0', stack=sys.argv[2],
                               address=['10.78.0.1/30'], mtu=1400, auto_route=False)],
                 outbounds=[dict(type='direct', tag='direct', bind_interface='eth0'),
                            dict(type='direct', tag='vpn', bind_interface='vpn0'),
                            dict(type='socks', tag='proxy', server='127.0.0.1', server_port=1080)],
-                route=dict(rules=rules))
+                route=dict(rules=rules, default_domain_resolver='cn'))
 
 
 name = sys.argv[1]

@@ -8,31 +8,61 @@ import socket
 import statistics
 import struct
 import sys
-from threading import Barrier
+from threading import Barrier, Lock
 import time
 
 from common import ip, payload, policy_args, pushed_options
 
 
-def fetch(last, expected, verbose=True, start_gate=None):
+output_lock = Lock()
+
+
+def report(line):
+    with output_lock:
+        print(line, flush=True)
+
+
+def fetch(last, expected, verbose=True, start_gate=None, sample=0, bind_port=None):
     address = ip(last)
     choice = subprocess.check_output([*policy_args(pushed_options()), address], text=True).strip()
     assert choice == expected, (address, choice, expected)
     if start_gate is not None:
         start_gate.wait(timeout=5)
     start = time.monotonic()
-    with closing(http.client.HTTPConnection(address, 8080, timeout=4)) as conn:
-        conn.request('GET', '/file')
-        response = conn.getresponse()
-        data = response.read()
-        peer = response.getheader('Peer')
+    stage = 'connect'
+    with socket.socket() as sock, closing(http.client.HTTPConnection(address, 8080, timeout=4)) as conn:
+        sock.settimeout(conn.timeout)
+        if bind_port:
+            if phase != 'parallel':
+                # 两次下载的对照需要允许重绑，避免将 bind 失败误判为握手超时。
+                sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            sock.bind(('10.78.0.1', bind_port))
+        try:
+            sock.connect((address, conn.port))
+            sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+            # HTTP/1.0 会关闭连接。保留原描述符，以便读取超时现场。
+            conn.sock = sock.dup()
+            stage = 'request'
+            conn.request('GET', '/file')
+            stage = 'headers'
+            response = conn.getresponse()
+            stage = 'body'
+            data = response.read()
+            peer = response.getheader('Peer')
+        except TimeoutError:
+            local, port = sock.getsockname()
+            state = sock.getsockopt(socket.IPPROTO_TCP, socket.TCP_INFO, 1)[0]
+            report(f'timeout {phase} {choice} sample={sample} stage={stage} '
+                  f'{local}:{port}->{address}:8080 state={state} ms={(time.monotonic()-start)*1000:.2f}')
+            raise
+        _, port = sock.getsockname()
     ms = (time.monotonic()-start)*1000
     if verbose:
-        print(address, choice, peer, len(data), round(ms, 2), 'ms')
+        print(address, choice, peer, port, len(data), round(ms, 2), 'ms')
     assert choice != 'reject', (address, '断线后仍收到响应')
     assert peer == {'direct': ip(2), 'proxy': ip(3), 'vpn': ip(130)}[choice]
     assert response.status == 200 and hashlib.sha256(data).digest() == hashlib.sha256(payload).digest()
-    return ms
+    return ms, port
 
 
 def query(name, answer, tcp=False):
@@ -74,30 +104,53 @@ def blocked(last, choice):
 def measure(target, start_gate):
     last, choice = target
     samples = []
-    for _ in range(20):
+    ports = []
+    base = None
+    if phase == 'parallel' and len(sys.argv) == 3:
+        # 每组 60 个端口，避开实验容器的临时端口区间。
+        base = 16000 + 60 * (int(sys.argv[2]) - 1) + 20 * targets.index(target)
+    for i in range(1, 21):
         try:
-            samples.append(fetch(last, choice, False, start_gate))
+            ms, port = fetch(last, choice, False, start_gate, i, base + i if base else None)
+            samples.append(ms)
+            ports.append(str(port))
         except TimeoutError:
             samples.append(None)
-    print(f'samples {phase} {choice}', ','.join('timeout' if ms is None else f'{ms:.4f}' for ms in samples))
+            ports.append("-")
+    report(f'ports {phase} {choice} {",".join(ports)}')
+    values = ','.join('timeout' if ms is None else f'{ms:.4f}' for ms in samples)
+    report(f'samples {phase} {choice} {values}')
     completed = sorted(ms for ms in samples if ms is not None)
-    if not completed:
-        return f'{phase} {choice} n=20 timeout=20'
-    median = statistics.median(completed)
-    p95 = completed[math.ceil(len(completed) * .95) - 1]
-    return f'{phase} {choice} n=20 timeout={20-len(completed)} median={median:.2f}ms p95={p95:.2f}ms'
+    failures = len(samples) - len(completed)
+    summary = f'{phase} {choice} n={len(samples)} timeout={failures}'
+    if completed:
+        median = statistics.median(completed)
+        p95 = completed[math.ceil(len(completed) * .95) - 1]
+        summary += f' median={median:.2f}ms p95={p95:.2f}ms'
+    report(summary)
+    return failures
 
 
 phase = sys.argv[1]
+if phase in ('control', 'reuse', 'same', 'same-control'):
+    if phase.startswith('same'):
+        fetch(81, 'vpn', sample=1, bind_port=24001)
+        time.sleep(1.2)
+    else:
+        fetch(97, 'direct', sample=1, bind_port=24001)
+    port = 24002 if phase.endswith('control') else 24001
+    fetch(81, 'vpn', sample=2, bind_port=port)
+    sys.exit(0)
+
 if phase in ['native', 'single', 'parallel']:
     targets = [(97, 'direct')]
     if phase == 'parallel':
         targets += [(105, 'proxy'), (81, 'vpn')]
     start_gate = Barrier(len(targets)) if phase == 'parallel' else None
     with ThreadPoolExecutor(max_workers=len(targets)) as pool:
-        for line in pool.map(lambda target: measure(target, start_gate), targets):
-            print(line)
-    sys.exit(0)
+        failures = sum(pool.map(lambda target: measure(target, start_gate), targets))
+    sys.exit(int(bool(failures)))
+
 
 home_answer = {'first': 65, 'vpn-down': None}.get(phase, 81)
 fetch(query('cdn.cn.test', 97), 'direct')

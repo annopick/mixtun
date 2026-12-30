@@ -1,0 +1,6 @@
+target observed ('127.0.0.1', 50196) marker b9ab74a82c5255ab3857358837adab272d7bee89fd760c347b4653a89cd2bceb probe via lo0
+reply verified via lo0
+unused 192.0.2.241 no address/socket/specific route, covering route 128.0.0.0 utun84
+unused 192.0.2.249 no address/socket/specific route, covering route 128.0.0.0 utun84
+config checked utun32 baseline {'interfaces': '3c848b8e3831350d', 'routes': 'bb52c3525fb25cf2', 'dns': 'b59905ff6e92ff96', 'ordinary': '5906a23987253fad'}
+preflight only interfaces, network/static routes, DNS, ordinary destination unchanged

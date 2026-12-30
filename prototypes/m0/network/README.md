@@ -9,6 +9,7 @@
 ```sh
 cd prototypes/m0/network
 sh lab.sh
+# 重复压力和固定源端口对照见 concurrency.md
 docker run --rm --network none --name mixtun-m0-net-unit mixtun-m0-net:lab python3 -B -m unittest -v
 docker ps -a --filter name=mixtun-m0-net
 docker network ls --filter name=mixtun-m0-net
@@ -16,7 +17,7 @@ docker network ls --filter name=mixtun-m0-net
 
 脚本在构建时编译并测试策略，运行六个功能阶段，再核对目标日志并测量。断言失败返回非零。正常结束和常规退出信号下仅清理本次创建的容器和网络，保留本地镜像和构建缓存。运行时使用 Docker 内部网络，不发布端口，不挂载宿主目录或 Docker 套接字，不修改宿主路由或 DNS。三个容器各用独立网络命名空间，仅服务端启用 IPv4 转发。一次性 CA、密钥、证书、UUID 和协议配置都留在容器 /run 的 tmpfs 中。请只在容器中执行内部脚本。
 
-实测环境为 2026-12-30 的 Docker Desktop，Engine 29.5.2，Linux 6.12.76-linuxkit aarch64。Dockerfile 按摘要固定 Alpine 3.22.2、sing-box 1.12.14、Xray 25.12.8 镜像，按包版本固定 OpenVPN 2.6.23、OpenSSL、Python、iproute2 和 g++。Alpine 仓库没有做快照，传递依赖随仓库变化，旧包下架会影响重建。
+实测环境为 2026-12-30 的 Docker Desktop，Engine 29.5.2，Linux 6.12.76-linuxkit aarch64。Dockerfile 按摘要固定 Alpine 3.22.2、sing-box 1.14.12、Xray 25.12.8 镜像，按包版本固定 OpenVPN 2.6.23、OpenSSL、Python、iproute2 和 g++。Alpine 仓库没有做快照，传递依赖随仓库变化，旧包下架会影响重建。下方首轮性能表来自旧版 sing-box 1.12.14，本轮候选及对照数据见[短连接超时复测](concurrency.md)。
 
 ## 验证路径
 
@@ -40,7 +41,7 @@ docker network ls --filter name=mixtun-m0-net
 
 ### 短时测量
 
-每行 20 次新建 HTTP 连接，记录发起连接到读完 1 MiB 的毫秒数，不含策略子进程和文件校验。并发阶段三个线程逐轮同步后开始下载。连接或读取超时单独计数，中位数和 P95 仅使用完成的样本，P95 取升序第 ceil(完成数 × 0.95) 项。虚拟桥、调度、Python 和服务端开销均计入。下表及[原始样本](samples.csv)来自同一次运行，100 次均完成。此前一次并发复跑出现连接超时，原因待定位，采样器现会报告超时次数。
+每行 20 次新建 HTTP 连接，记录发起连接到读完 1 MiB 的毫秒数，不含策略子进程和文件校验。并发阶段三个线程逐轮同步后开始下载。连接或读取超时单独计数，中位数和 P95 仅使用完成的样本，P95 取升序第 ceil(完成数 × 0.95) 项。虚拟桥、调度、Python 和服务端开销均计入。下表及[原始样本](samples.csv)来自同一次运行，100 次均完成。历史超时缺少端口和状态记录。后续复测捕获到连接握手超时，见[并发复现命令与样本](concurrency.md)。当前采样器遇到任何测量超时均返回非零。
 
 | 路径 | 中位数 ms | P95 ms |
 |---|---:|---:|

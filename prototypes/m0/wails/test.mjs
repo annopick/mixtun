@@ -48,3 +48,27 @@ test('万行滚动在末端保留完整窗口', () => {
   assert.equal(firstRow(240), 10)
   assert.equal(firstRow(240000), 9988)
 })
+
+import {readFileSync} from 'node:fs'
+import {series, scroll, telemetry} from './verify.mjs'
+
+test('复核实机遥测，禁止把重复读数当逐秒功率', () => {
+  const rows = readFileSync('evidence/20261230.ndjson','utf8').trim().split('\n').map(s => JSON.parse(s))
+  assert.deepEqual(telemetry(rows), {reads:46, updates:1, seconds:44.998})
+  assert.throws(() => scroll(rows))
+})
+
+test('校验器单元测试，仅验证时间和积分算法', () => {
+  assert.equal(series([[0,1],[1,3],[3,3]],0,3,2).mean, 8/3)
+  assert.throws(() => series([[0,1],[3,3]],0,3,2))
+  assert.throws(() => series([[0,1],[1,1]],0,1,1,2))
+  assert.deepEqual(series([[0,1],[200000,3]],0,200000,100000,3).intervals, [200])
+})
+
+test('可见窗口实测回调可重算，截断和漏帧日志拒收', () => {
+  const events = readFileSync('evidence/165/1.ndjson','utf8').trim().split('\n').map(s => JSON.parse(s))
+  assert.equal(scroll(events).raf.n, 9876)
+  assert.throws(() => scroll(events.slice(0,2)))
+  events.find(e => e.event === 'idle').intervals.pop()
+  assert.throws(() => scroll(events))
+})
