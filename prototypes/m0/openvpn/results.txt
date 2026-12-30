@@ -1,0 +1,58 @@
+profile udp tls-auth inline
+event RESOLVE
+event WAIT
+event CONNECTING
+event ASSIGN_IP
+route 10.73.0.0/16
+dns 10.73.0.53
+event CONNECTED
+event DISCONNECTED
+network unchanged
+profile udp tls-crypt external
+event RESOLVE
+event WAIT
+event CONNECTING
+event ASSIGN_IP
+route 10.73.0.0/16
+dns 10.73.0.53
+event CONNECTED
+event DISCONNECTED
+network unchanged
+profile tcp-client tls-auth inline
+event RESOLVE
+event WAIT
+event CONNECTING
+event ASSIGN_IP
+route 10.73.0.0/16
+dns 10.73.0.53
+event CONNECTED
+event DISCONNECTED
+network unchanged
+profile tcp-client tls-crypt external
+event RESOLVE
+event WAIT
+event CONNECTING
+event ASSIGN_IP
+route 10.73.0.0/16
+dns 10.73.0.53
+event CONNECTED
+event DISCONNECTED
+network unchanged
+event RESOLVE
+event WAIT
+event CONNECTING
+event ASSIGN_IP
+route 10.74.0.0/16
+redirect ignored 1 0
+dns 10.74.0.53
+event CONNECTED
+event DISCONNECTED
+network unchanged
+profile tcp-client tls-auth inline
+event RESOLVE
+event WAIT
+event CONNECTING
+event AUTH_FAILED
+event DISCONNECTED
+network unchanged
+PASS

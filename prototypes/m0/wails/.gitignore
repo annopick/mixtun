@@ -1,0 +1,5 @@
+/node_modules/
+/dist/
+/bin/
+*.jsonl
+/probe_windows_amd64.syso
