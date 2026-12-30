@@ -37,6 +37,12 @@ done
 
 关闭组的后台负载波动较大。滚动组与前台静止组的合计中位数相差 0.953 W，仅代表这轮顺序采样的芯片域差值，尚不足以归因 Wails 的净功耗或估算整机功耗。165 Hz 滚动组 rAF 平均 164.94 Hz、P95 7 ms、周期预算内 90.62%，低于 95% 门槛。物理呈现和交错重复整机功耗仍待验收。
 
+### WindowServer 软件侧呈现
+
+2026-12-30 02:56 UTC，在同一台 Mac 的 165 Hz 外屏上，ScreenCaptureKit 按测试进程 PID 和窗口标题限定采集。测试版在窗口右上角加了二进制帧序号，供采集器读取。记录窗口帧的 WindowServer `displayTime` 和序号，去掉连续重复序号，以首次观察时间计算间隔。采集期间后台同时下载 Windows 客体镜像。[Apple 帧时间字段](https://developer.apple.com/documentation/screencapturekit/scstreamframeinfo/displaytime)
+
+60 秒滚动产生 9,897 个 rAF 序号，平均 164.95 Hz。窗口采集看到了首尾序号和其中 7,992 个不同序号，观察频率为 133.20 Hz，间隔 P95 为 11.40 ms。当前采集链路的漏采未能排除，未观察序号不能作为面板掉帧计数。实际面板刷新仍待独立仪器验证。[窗口采集样本](evidence/mac-windowserver/165-frames.csv) [同轮 rAF 日志](evidence/mac-windowserver/165-raf.ndjson)
+
 经测试机操作者授权后，可在同一亮度和模式下用以下命令采集关闭、静止、最小化及滚动窗口。脚本按 Wails 事件确认状态并保留原始芯片域记录。
 
 ```sh
