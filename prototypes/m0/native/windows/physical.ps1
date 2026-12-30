@@ -82,7 +82,10 @@ function Assert-Active($Before, $Active, $Name) {
         throw 'Unexpected TUN address'
     }
     foreach ($row in $Active.dns) {
-        if ($row.InterfaceIndex -eq $index -and $row.ServerAddresses) {
+        if ($row.InterfaceIndex -ne $index -or !$row.ServerAddresses) { continue }
+        # Windows lists these legacy defaults on an IPv6 interface without configured servers.
+        if ($row.AddressFamily -ne 23 -or
+            ($row.ServerAddresses -join ',') -ne 'fec0:0:0:ffff::1,fec0:0:0:ffff::2,fec0:0:0:ffff::3') {
             throw 'Unexpected DNS on TUN'
         }
     }
@@ -161,6 +164,7 @@ function Invoke-Physical {
         $active = Get-Baseline
         Write-Event active $active
         $index = Assert-Active $before $active $name
+        Write-Event dnsOnTun @($active.dns | Where-Object InterfaceIndex -eq $index)
         Write-Event udp53 ($target.Query($false,'192.0.2.249',$index,'192.0.2.250',53,"udp-$token"))
         Write-Event tcp53 ($target.Query($true,'192.0.2.249',$index,'192.0.2.250',53,"tcp-$token"))
         Write-Event tcp8080 ($target.Echo('192.0.2.249',$index,'192.0.2.250',8080,$token))

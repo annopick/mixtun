@@ -22,9 +22,17 @@ foreach ($destination in '::/0','192.0.2.1/32','2001:db8::/64') {
     catch { if ($_.Exception.Message -ne 'Unexpected TUN routes') { throw } }
     $active.routes = $routes
 }
-$active.dns += [pscustomobject]@{InterfaceIndex=2;AddressFamily=23;ServerAddresses=@('2001:db8::53')}
-try { Assert-Active $before $active test; throw 'Accepted extra DNS' }
-catch { if ($_.Exception.Message -ne 'Unexpected DNS on TUN') { throw } }
+$defaults = 'fec0:0:0:ffff::1','fec0:0:0:ffff::2','fec0:0:0:ffff::3'
+$active.dns = @([pscustomobject]@{InterfaceIndex=2;AddressFamily=23;ServerAddresses=$defaults})
+if ((Assert-Active $before $active test) -ne 2) { throw 'Rejected Windows IPv6 defaults' }
+foreach ($row in @(
+    [pscustomobject]@{InterfaceIndex=2;AddressFamily=2;ServerAddresses=@('192.0.2.250')},
+    [pscustomobject]@{InterfaceIndex=2;AddressFamily=23;ServerAddresses=$defaults+@('2001:db8::53')}
+)) {
+    $active.dns = @($row)
+    try { Assert-Active $before $active test; throw 'Accepted extra DNS' }
+    catch { if ($_.Exception.Message -ne 'Unexpected DNS on TUN') { throw } }
+}
 
 Add-Type -Path "$PSScriptRoot/Physical.cs"
 $t = [SmokeTarget]::new()

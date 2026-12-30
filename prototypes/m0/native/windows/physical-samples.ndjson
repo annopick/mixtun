@@ -1,0 +1,44 @@
+{"run":1,"utc":"2026-12-30T02:03:59.9425690Z","event":"host","data":{"os":"Windows 11","build":"26300","architecture":[9],"administrator":true,"ssh":false,"session":1}}
+{"run":1,"utc":"2026-12-30T02:04:01.8368539Z","event":"preflight","data":"ok"}
+{"run":1,"utc":"2026-12-30T02:04:01.9364732Z","event":"core","data":{"hash":"db18316e14a40d74fc7c9bade31342639064d87668a21188345c55e924b82ddc","version":["sing-box version 1.12.14","","Environment: go1.25.5 windows/amd64","Tags: with_gvisor,with_quic,with_dhcp,with_wireguard,with_utls,with_acme,with_clash_api,with_tailscale","Revision: f56d9ab94569d46a48bfc2bcd97eea566ad365c8","CGO: disabled"]}}
+{"run":1,"utc":"2026-12-30T02:04:02.9459260Z","event":"started","data":{"pid":11516,"token":"5693caa2d27843e1887b2fa37270f45e","adapter":"mxM0-5693caa2"}}
+{"run":1,"utc":"2026-12-30T02:04:03.9063365Z","event":"stopped","data":{"forced":false,"exitCode":0,"pid":11516,"ctrlBreak":true,"runningAtStop":true}}
+{"run":1,"utc":"2026-12-30T02:04:05.0738419Z","event":"recovery","data":{"equal":true}}
+{"run":1,"event":"failure","data":"Unexpected DNS on TUN"}
+{"run":2,"utc":"2026-12-30T02:05:27.0428839Z","event":"host","data":{"os":"Microsoft Windows 11 专业版","build":"26300","architecture":[9],"administrator":true,"ssh":false,"session":1}}
+{"run":2,"utc":"2026-12-30T02:05:28.8807955Z","event":"preflight","data":"ok"}
+{"run":2,"utc":"2026-12-30T02:05:28.9973859Z","event":"core","data":{"hash":"db18316e14a40d74fc7c9bade31342639064d87668a21188345c55e924b82ddc","version":["sing-box version 1.12.14","","Environment: go1.25.5 windows/amd64","Tags: with_gvisor,with_quic,with_dhcp,with_wireguard,with_utls,with_acme,with_clash_api,with_tailscale","Revision: f56d9ab94569d46a48bfc2bcd97eea566ad365c8","CGO: disabled"]}}
+{"run":2,"utc":"2026-12-30T02:05:29.6270858Z","event":"started","data":{"pid":2416,"token":"d845f1f1dd034bf7ab59228106df33ae","adapter":"mxM0-d845f1f1"}}
+{"run":2,"utc":"2026-12-30T02:05:30.5522251Z","event":"dnsOnTun","data":[{"InterfaceIndex":68,"AddressFamily":2,"ServerAddresses":[]},{"InterfaceIndex":68,"AddressFamily":23,"ServerAddresses":["fec0:0:0:ffff::1","fec0:0:0:ffff::2","fec0:0:0:ffff::3"]}]}
+{"run":2,"utc":"2026-12-30T02:05:35.6458941Z","event":"stopped","data":{"forced":false,"exitCode":0,"pid":2416,"ctrlBreak":true,"runningAtStop":true}}
+{"run":2,"utc":"2026-12-30T02:05:36.8228442Z","event":"recovery","data":{"equal":true}}
+{"run":2,"event":"failure","data":"使用“6”个参数调用“Query”时发生异常:“由于连接方在一段时间后没有正确答复或连接的主机没有反应，连接尝试失败。”"}
+{"run":3,"utc":"2026-12-30T02:06:36.8404961Z","event":"host","data":{"os":"Microsoft Windows 11 专业版","build":"26300","architecture":[9],"administrator":true,"ssh":false,"session":1}}
+{"run":3,"utc":"2026-12-30T02:06:38.6272833Z","event":"preflight","data":"ok"}
+{"run":3,"utc":"2026-12-30T02:06:38.7436995Z","event":"core","data":{"hash":"db18316e14a40d74fc7c9bade31342639064d87668a21188345c55e924b82ddc","version":["sing-box version 1.12.14","","Environment: go1.25.5 windows/amd64","Tags: with_gvisor,with_quic,with_dhcp,with_wireguard,with_utls,with_acme,with_clash_api,with_tailscale","Revision: f56d9ab94569d46a48bfc2bcd97eea566ad365c8","CGO: disabled"]}}
+{"run":3,"utc":"2026-12-30T02:06:39.3483123Z","event":"started","data":{"pid":26816,"token":"62ded5a8791c48adb3e3118043ae941f","adapter":"mxM0-62ded5a8"}}
+{"run":3,"utc":"2026-12-30T02:06:40.2848913Z","event":"dnsOnTun","data":[{"InterfaceIndex":68,"AddressFamily":2,"ServerAddresses":[]},{"InterfaceIndex":68,"AddressFamily":23,"ServerAddresses":["fec0:0:0:ffff::1","fec0:0:0:ffff::2","fec0:0:0:ffff::3"]}]}
+{"run":3,"utc":"2026-12-30T02:06:45.3048306Z","event":"probeError","data":{"probe":"udp53","error":"使用“6”个参数调用“Query”时发生异常:“upstream did not see the request”"}}
+{"run":3,"utc":"2026-12-30T02:06:45.3105680Z","event":"probeError","data":{"probe":"tcp53","error":"使用“6”个参数调用“Query”时发生异常:“发生一个或多个错误。”"}}
+{"run":3,"utc":"2026-12-30T02:06:45.3166176Z","event":"tcp8080","data":"tcp/2762 127.0.0.1:23375 62ded5a8791c48adb3e3118043ae941f"}
+{"run":3,"utc":"2026-12-30T02:06:45.3866919Z","event":"stopped","data":{"forced":false,"exitCode":0,"pid":26816,"ctrlBreak":true,"runningAtStop":true}}
+{"run":3,"utc":"2026-12-30T02:06:46.5582587Z","event":"recovery","data":{"equal":true}}
+{"run":3,"utc":"2026-12-30T02:06:46.5582587Z","event":"diagnosticFinished","data":"62ded5a8791c48adb3e3118043ae941f"}
+{"run":4,"utc":"2026-12-30T02:07:28.1472467Z","event":"host","data":{"os":"Microsoft Windows 11 专业版","build":"26300","architecture":[9],"administrator":true,"ssh":false,"session":1}}
+{"run":4,"utc":"2026-12-30T02:07:29.7348704Z","event":"preflight","data":"ok"}
+{"run":4,"utc":"2026-12-30T02:07:29.8495899Z","event":"core","data":{"hash":"db18316e14a40d74fc7c9bade31342639064d87668a21188345c55e924b82ddc","version":["sing-box version 1.12.14","","Environment: go1.25.5 windows/amd64","Tags: with_gvisor,with_quic,with_dhcp,with_wireguard,with_utls,with_acme,with_clash_api,with_tailscale","Revision: f56d9ab94569d46a48bfc2bcd97eea566ad365c8","CGO: disabled"]}}
+{"run":4,"utc":"2026-12-30T02:07:30.4482129Z","event":"started","data":{"pid":17048,"token":"784dd641080247fcac85bcab761d94a1","adapter":"mxM0-784dd641"}}
+{"run":4,"utc":"2026-12-30T02:07:31.3744166Z","event":"dnsOnTun","data":[{"InterfaceIndex":68,"AddressFamily":2,"ServerAddresses":[]},{"InterfaceIndex":68,"AddressFamily":23,"ServerAddresses":["fec0:0:0:ffff::1","fec0:0:0:ffff::2","fec0:0:0:ffff::3"]}]}
+{"run":4,"utc":"2026-12-30T02:07:36.3929167Z","event":"probeError","data":{"probe":"udp53","error":"由于连接方在一段时间后没有正确答复或连接的主机没有反应，连接尝试失败。"}}
+{"run":4,"utc":"2026-12-30T02:07:36.3949213Z","event":"probeError","data":{"probe":"tcp53","error":"以一种访问权限不允许的方式做了一个访问套接字的尝试。 192.0.2.250:53"}}
+{"run":4,"utc":"2026-12-30T02:07:36.3974484Z","event":"udp53535","data":"udp/54737 127.0.0.1:54204 udp-784dd641080247fcac85bcab761d94a1.m0.test A 192.0.2.250"}
+{"run":4,"utc":"2026-12-30T02:07:36.3990022Z","event":"tcp53535","data":"udp/54737 127.0.0.1:54204 tcp-784dd641080247fcac85bcab761d94a1.m0.test A 192.0.2.250"}
+{"run":4,"utc":"2026-12-30T02:07:36.4031500Z","event":"tcp8080","data":"tcp/50336 127.0.0.1:5717 784dd641080247fcac85bcab761d94a1"}
+{"run":4,"utc":"2026-12-30T02:07:36.4773115Z","event":"stopped","data":{"forced":false,"exitCode":0,"pid":17048,"ctrlBreak":true,"runningAtStop":true}}
+{"run":4,"utc":"2026-12-30T02:07:37.6524457Z","event":"recovery","data":{"equal":true}}
+{"run":4,"utc":"2026-12-30T02:07:37.6524457Z","event":"diagnosticFinished","data":"784dd641080247fcac85bcab761d94a1"}
+{"run":4,"event":"coreLog","data":"+0800 2026-12-30 10:07:36 INFO [4003185245 0ms] inbound/tun[0]: inbound packet connection to 192.0.2.250:53535"}
+{"run":4,"event":"coreLog","data":"+0800 2026-12-30 10:07:36 DEBUG [4003185245 0ms] router: match[0] ip_cidr=192.0.2.250/32 port=[53 53535] => hijack-dns"}
+{"run":4,"event":"coreLog","data":"+0800 2026-12-30 10:07:36 INFO [473351624 0ms] inbound/tun[0]: inbound connection to 192.0.2.250:53535"}
+{"run":4,"event":"coreLog","data":"+0800 2026-12-30 10:07:36 DEBUG [473351624 0ms] router: match[0] ip_cidr=192.0.2.250/32 port=[53 53535] => hijack-dns"}
+{"run":4,"event":"coreLog","data":"+0800 2026-12-30 10:07:36 INFO [3085816518 0ms] inbound/tun[0]: inbound connection to 192.0.2.250:8080"}

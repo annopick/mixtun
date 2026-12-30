@@ -1,10 +1,18 @@
 # Windows 11 AMD64 物理机受限冒烟
 
-本路径只验证一个 sing-box 的 IPv4 TUN、显式 DNS 查询和一条样本 TCP 流。无需 Python、Go、外部目标、服务安装或联网下载。物理机上不要使用隔离 VM 的 tun.json、lab.py guest 或更改任何已有网卡。尚未在 Windows 实机运行，不能保证驱动加载期间远程连接绝无波动。
+本路径验证一个 sing-box 的 IPv4 TUN、显式 DNS 查询和一条样本 TCP 流。无需 Python、Go、外部目标、服务安装或联网下载。物理机上不要使用隔离 VM 的 tun.json、lab.py guest 或更改任何已有网卡。驱动加载期间仍需保留本地恢复手段。
+
+## 物理机结果
+
+2026-12-30 在 Windows 11 专业版 x86_64（构建 26300）物理机上，通过已有的 RDP 管理员终端运行 sing-box 1.12.14。四轮均创建临时 Wintun，收到 CTRL_BREAK 后以退出码 0 正常结束。每轮停用后的网卡、地址、接口、活动路由和 DNS 快照均与运行前相同。[脱敏事件记录](physical-samples.ndjson)
+
+首轮将新网卡的三个 `fec0:0:0:ffff::` IPv6 默认解析器条目误判为配置变化。脚本现在只接受新网卡上的三个已知默认条目或空列表，保留对该网卡路由及已有网卡配置的原检查。[Microsoft TCP/IP 文档](https://download.microsoft.com/download/9/4/6/946958ef-7b86-4ddc-bfdb-c7ed2af4ce51/tcpip_fund.pdf#page=504)
+
+使用同一目标地址，TCP 8080 经 TUN 双向回显成功。诊断轮把 `hijack-dns` 的端口条件临时扩为 `[53, 53535]`，逐条运行探针。UDP 和 TCP 的 53535 均命中该规则，回环目标收到查询，客户端验证 A 记录。53 端口两种协议在核心均无入站记录，TCP 连接报告套接字访问权限错误，UDP 的回环目标等待超时。具体过滤来源与 Windows 系统解析器故障根因仍待核对，物理机的标准 DNS 路径验收未通过。
 
 ## 先预检
 
-在已验证的 SSH 会话中，进入本机仅可信管理员可写的专用目录。先只放 physical.ps1。以下命令均启动独立的 64 位 Windows PowerShell 5.1 进程。遵循本机执行策略。若管理员令牌、脚本签名、Add-Type 或驱动策略不允许执行，停止并保留错误，不调整策略或提权。
+在已验证的管理员终端中，进入本机仅可信管理员可写的专用目录。先只放 physical.ps1。以下命令均启动独立的 64 位 Windows PowerShell 5.1 进程。遵循本机执行策略。若管理员令牌、脚本签名、Add-Type 或驱动策略不允许执行，停止并保留错误，不调整策略或提权。
 
 ```powershell
 powershell.exe -NoProfile -NonInteractive -File .\physical.ps1
@@ -28,7 +36,7 @@ powershell.exe -NoProfile -NonInteractive -File .\physical.ps1 -Smoke -Sha256 EX
 
 ## 判断结果和恢复
 
-- 成功要求退出码 0、udp53、tcp53、tcp8080、stopped、recovery.equal 为真以及 complete。检查每条事件的 data。若采集输出，分开保存标准错误，保留核心诊断。
+- 成功要求退出码 0、udp53、tcp53、tcp8080、stopped、recovery.equal 为真以及 complete。dnsOnTun 单独记录新网卡 DNS。检查每条事件的 data。若采集输出，分开保存标准错误，保留核心诊断。
 - 仅本次子进程在挂起状态加入独立 Windows Job 后才运行。finally 向该进程组发 CTRL_BREAK。若 SSH 无共享控制台或 5 秒未退出，关闭 Job 终止所拥有的进程，stopped.data.forced 为真时只算强制退出恢复。PowerShell 进程死亡也会关闭 Job。网络断开不一定立即结束 SSH 进程，异常退出可能没有 after 记录或遗留临时 JSON。
 - 最多复查十次网络配置基线。差异、超时或缺少完成记录均视为未通过。先重新只读预检，对照 before、started 的 PID 和网卡名及 after，确认本次进程和虚拟接口已消失。残留或身份不明时停止复跑，交现场管理员核对。不要按进程名批量结束、删除路由、重置 DNS、禁用网卡或改防火墙。快照未覆盖驱动存储、WFP、NRPT 或持久策略。
 
