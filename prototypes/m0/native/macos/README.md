@@ -43,7 +43,7 @@ OpenVPN 使用 [2.7 手册](https://openvpn.net/community-docs/community-article
 
 正式配置与隔离 macOS guest 未提供。此处用合成规则限定目标，未接 C++ 策略或 LaunchDaemon。仍需在授权隔离环境验证 TUN、双栈、DNS 分组与断线保护、真实网络恢复、并发与长测。短样本受回环、Python 和并行任务影响，不能外推吞吐、规则延迟或 M0 验收达标。
 
-## 可选的单接口 utun 回归
+## 单接口 utun 实测
 
 在本目录先以普通用户运行以下两项。第一项只读网络配置，执行本地 sing-box 配置检查和绑定 lo0 的 TCP 对照。第二项沿用上面的独立传输实验。两项均已通过，[预检记录](preflight.txt) 只代表对应时点。
 
@@ -52,7 +52,9 @@ OpenVPN 使用 [2.7 手册](https://openvpn.net/community-docs/community-article
 /usr/bin/python3 -B -u lab.py
 ```
 
-审阅 [scoped.py](scoped.py) 和本机文件后，由操作者在可信、无并发文件修改的工作区执行一次。此命令尚未实跑。脚本内没有 sudo，不需要再次授权。
+2026-12-30 经本机管理员授权实际运行 [scoped.py](scoped.py)。sing-box 创建 `utun32`，目标侧观察到回环来源和随机标记，探针核对随机回包及 EOF。停用后接口消失，接口表、网络及静态路由、DNS 与普通目标路由均恢复至预检基线。[实测日志](scoped-samples.txt)
+
+复跑时由操作者在可信、无并发文件修改的工作区执行一次。
 
 ```sh
 sudo /usr/bin/python3 -I -S -B -u scoped.py --run

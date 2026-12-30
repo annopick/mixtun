@@ -1,0 +1,22 @@
+target observed ('127.0.0.1', 53863) marker 974a7ea4972aba3d46e90a2b96fe57d80d06ba832f0252102b64cc26ff4c6dce probe via lo0
+reply verified via lo0
+unused 192.0.2.241 no address/socket/specific route, covering route 128.0.0.0 utun84
+unused 192.0.2.249 no address/socket/specific route, covering route 128.0.0.0 utun84
+config checked utun32 baseline {'interfaces': '3c848b8e3831350d', 'routes': 'bb52c3525fb25cf2', 'dns': 'b59905ff6e92ff96', 'ordinary': '5906a23987253fad'}
+TRACE[0000] inbound/tun[0]: creating stack
+INFO[0000] inbound/tun[0]: started at utun32
+INFO[0000] sing-box started (0.22s)
+started interfaces, network/static routes, DNS, ordinary destination unchanged
+routed interfaces, network/static routes, DNS, ordinary destination unchanged
+scoped host 192.0.2.249 utun32 ifindex 33
+INFO[0000] [3859624822 0ms] inbound/tun[0]: inbound connection from 192.0.2.241:53866
+INFO[0000] [3859624822 0ms] inbound/tun[0]: inbound connection to 192.0.2.249:53862
+DEBUG[0000] [3859624822 0ms] router: match[0] network=tcp ip_cidr=192.0.2.249/32 port=53862 => route(local,override-address=127.0.0.1)
+INFO[0000] [3859624822 0ms] outbound/direct[local]: outbound connection to 127.0.0.1:53862
+target observed ('127.0.0.1', 53867) marker e97c274c71933f98355b3c485bdb32a337a49d362882faeb4a002c65118b1195 probe via utun32
+DEBUG[0000] [3859624822 1ms] connection: connection download finished
+DEBUG[0000] [3859624822 1ms] connection: connection upload finished
+reply verified via utun32
+stopped interfaces, network/static routes, DNS, ordinary destination unchanged
+unused 192.0.2.241 no address/socket/specific route, covering route 128.0.0.0 utun84
+unused 192.0.2.249 no address/socket/specific route, covering route 128.0.0.0 utun84
