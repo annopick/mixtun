@@ -1,0 +1,15 @@
+{"utc":"2026-12-30T02:38:58.0978210Z","event":"probeError","data":{"probe":"udp53","error":"由于连接方在一段时间后没有正确答复或连接的主机没有反应，连接尝试失败。"}}
+{"utc":"2026-12-30T02:38:58.0998220Z","event":"probeError","data":{"probe":"tcp53","error":"以一种访问权限不允许的方式做了一个访问套接字的尝试。 192.0.2.250:53"}}
+{"utc":"2026-12-30T02:38:58.1023225Z","event":"udp53535","data":"udp/61835 127.0.0.1:62621 udp-4ad5789f794746d19ece1bb531f7ef0a.m0.test A 192.0.2.250"}
+{"utc":"2026-12-30T02:38:58.1038681Z","event":"tcp53535","data":"udp/61835 127.0.0.1:62621 tcp-4ad5789f794746d19ece1bb531f7ef0a.m0.test A 192.0.2.250"}
+{"utc":"2026-12-30T02:38:58.1080208Z","event":"tcp8080","data":"tcp/11058 127.0.0.1:60213 4ad5789f794746d19ece1bb531f7ef0a"}
+{"utc":"2026-12-30T02:38:58.1779363Z","event":"stopped","data":{"forced":false,"exitCode":0,"pid":22460,"ctrlBreak":true,"runningAtStop":true}}
+{"utc":"2026-12-30T02:38:59.3604990Z","event":"recovery","data":{"equal":true}}
+{"event":"wfpAuditCount","data":0}
+{"event":"wfpDropCount","data":4}
+{"event":"wfpDrop","data":{"filterId":"96307","direction":"MS_FWP_DIRECTION_OUT","remotePort":"53","timestamp":"2026-12-30T02:37:50.048Z","sourcePort":"55661","layerId":"48","protocol":"17"}}
+{"event":"wfpDrop","data":{"filterId":"96307","direction":"MS_FWP_DIRECTION_OUT","remotePort":"53","timestamp":"2026-12-30T02:37:55.066Z","sourcePort":"36332","layerId":"48","protocol":"6"}}
+{"event":"wfpDrop","data":{"filterId":"96307","direction":"MS_FWP_DIRECTION_OUT","remotePort":"53","timestamp":"2026-12-30T02:38:53.091Z","sourcePort":"64182","layerId":"48","protocol":"17"}}
+{"event":"wfpDrop","data":{"filterId":"96307","direction":"MS_FWP_DIRECTION_OUT","remotePort":"53","timestamp":"2026-12-30T02:38:58.099Z","sourcePort":"60210","layerId":"48","protocol":"6"}}
+{"event":"wfpFilter","data":{"filterId":96307,"name":"sing-tun","description":"block ipv4 dns","layer":"FWPM_LAYER_ALE_AUTH_CONNECT_V4","action":"FWP_ACTION_BLOCK","remotePort":"53","conditionFields":["FWPM_CONDITION_IP_REMOTE_PORT"]}}
+{"event":"coreProcessTree","data":[{"Name":"v2rayN.exe","ProcessId":9732,"ParentProcessId":2844},{"Name":"sing-box.exe","ProcessId":13128,"ParentProcessId":9732}]}

@@ -8,7 +8,9 @@
 
 首轮将新网卡的三个 `fec0:0:0:ffff::` IPv6 默认解析器条目误判为配置变化。脚本现在只接受新网卡上的三个已知默认条目或空列表，保留对该网卡路由及已有网卡配置的原检查。[Microsoft TCP/IP 文档](https://download.microsoft.com/download/9/4/6/946958ef-7b86-4ddc-bfdb-c7ed2af4ce51/tcpip_fund.pdf#page=504)
 
-使用同一目标地址，TCP 8080 经 TUN 双向回显成功。诊断轮把 `hijack-dns` 的端口条件临时扩为 `[53, 53535]`，逐条运行探针。UDP 和 TCP 的 53535 均命中该规则，回环目标收到查询，客户端验证 A 记录。53 端口两种协议在核心均无入站记录，TCP 连接报告套接字访问权限错误，UDP 的回环目标等待超时。具体过滤来源与 Windows 系统解析器故障根因仍待核对，物理机的标准 DNS 路径验收未通过。
+使用同一目标地址，TCP 8080 经 TUN 双向回显成功。诊断轮把 `hijack-dns` 的端口条件临时扩为 `[53, 53535]`，逐条运行探针。UDP 和 TCP 的 53535 均命中该规则，回环目标收到查询，客户端验证 A 记录。53 端口两种协议在核心均无入站记录，TCP 连接报告套接字访问权限错误，UDP 的回环目标等待超时。
+
+对 `192.0.2.250:53` 查询 WFP 网络事件，两次复现均观测到 UDP、TCP 出站被运行时过滤器 `96307` 丢弃。WFP 状态将其映射到 IPv4 应用层连接授权层 `FWPM_LAYER_ALE_AUTH_CONNECT_V4`，过滤器名称为 `sing-tun`，描述为 `block ipv4 dns`，动作是 `FWP_ACTION_BLOCK`，条件是远端端口 53。此规则在实验核心退出、网络快照恢复之后仍在。现场运行的 sing-box 是 v2rayN 的子进程，规则与 sing-tun 严格路由的 DNS 防泄漏规则一致。Windows 系统解析器的全局行为仍需单独验证，标准 DNS 路径验收未通过。[脱敏 WFP 事件与过滤器快照](wfp-samples.ndjson) [Microsoft netsh WFP 文档](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netsh-wfp) [sing-tun 对应实现](https://github.com/SagerNet/sing-tun/blob/v0.7.3/tun_windows.go#L319-L339)
 
 ## 先预检
 
